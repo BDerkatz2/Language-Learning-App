@@ -1,0 +1,140 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# FastAPI & Environment
+.env
+.env.*
+!.env.example
+!.env.*.example
+.env.local
+.env.production
+.env.staging
+.env.test
+backend/.env*
+!backend/.env.example
+!backend/.env.*.example
+mobile/.env
+!mobile/.env.example
+!mobile/.env.*.example
+
+# Secrets & Credentials
+secrets.txt
+*.pem
+*.key
+*.crt
+firebase-credentials*.json
+!firebase-credentials.example.json
+*-credentials.json
+azure-credentials*.json
+service-account*.json
+
+# API Keys (safety net - never commit these)
+*api-key*
+*api_key*
+*apikey*
+*secret-key*
+*secret_key*
+*secretkey*
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Database
+*.db
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Flutter/Dart
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/build/
+mobile/ios/Flutter/Flutter.framework
+mobile/ios/Flutter/Flutter.podspec
+mobile/ios/Pods/
+mobile/.pub-cache/
+mobile/.pub/
+
+# Android
+mobile/android/app/debug
+mobile/android/app/profile
+mobile/android/app/release
+mobile/android/.gradle
+mobile/android/captures/
+mobile/android/local.properties
+*.jks
+*.keystore
+
+# iOS
+mobile/ios/Flutter/App.framework
+mobile/ios/Flutter/Flutter.framework
+mobile/ios/Flutter/Generated.xcconfig
+mobile/ios/Flutter/flutter_export_environment.sh
+mobile/ios/.symlinks/
+mobile/ios/Pods/
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.pbxuser
+*.xcworkspace/
+!default.xcworkspace/
+xcuserdata/
+
+# Firebase
+firebase-credentials.json
+firebase-credentials-*.json
+!firebase-credentials.example.json
+google-services.json
+!google-services.example.json
+GoogleService-Info.plist
+!GoogleService-Info.example.plist
+mobile/lib/firebase_options.dart
+
+# Audio files (exclude large audio samples from version control)
+*.wav
+*.mp3
+*.m4a
+*.aac
+!mobile/assets/audio/.gitkeep
+
+# Docker
+docker-compose.override.yml

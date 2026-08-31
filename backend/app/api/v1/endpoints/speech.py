@@ -1,0 +1,143 @@
+from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.database import get_db
+from app.schemas.speech import (
+    SpeechAnalysisRequest,
+    SpeechAnalysisResponse,
+    ToneDetectionResponse,
+    PronunciationFeedback
+)
+from app.services.speech_service import SpeechService
+from app.api.dependencies import get_current_user
+from app.models.user import User
+
+router = APIRouter()
+
+
+@router.post("/analyze", response_model=SpeechAnalysisResponse)
+async def analyze_speech(
+    audio_file: UploadFile = File(...),
+    target_language: str = "en-US",
+    expected_text: str = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Analyze speech audio for pronunciation, accuracy, and fluency
+    Supports both free-form speech and guided practice with expected text
+    """
+    speech_service = SpeechService(db)
+    
+    # Validate audio file
+    if not audio_file.content_type.startswith('audio/'):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid file type. Please upload an audio file."
+        )
+    
+    # Read audio data
+    audio_data = await audio_file.read()
+    
+    # Analyze speech
+    analysis = await speech_service.analyze_speech(
+        audio_data=audio_data,
+        user_id=current_user.id,
+        target_language=target_language,
+        expected_text=expected_text
+    )
+    
+    return analysis
+
+
+@router.post("/tone-detect", response_model=ToneDetectionResponse)
+async def detect_tones(
+    audio_file: UploadFile = File(...),
+    language: str = "zh-CN",  # Default to Mandarin
+    expected_tones: str = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Detect and analyze tones in speech for tonal languages
+    Supported languages: Mandarin (zh-CN), Cantonese (yue-CN), Vietnamese (vi-VN), Thai (th-TH)
+    """
+    speech_service = SpeechService(db)
+    
+    # Validate tonal language
+    supported_tonal_languages = ["zh-CN", "yue-CN", "vi-VN", "th-TH"]
+    if language not in supported_tonal_languages:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Language {language} is not supported for tone detection"
+        )
+    
+    audio_data = await audio_file.read()
+    
+    tone_analysis = await speech_service.detect_tones(
+        audio_data=audio_data,
+        user_id=current_user.id,
+        language=language,
+        expected_tones=expected_tones
+    )
+    
+    return tone_analysis
+
+
+@router.post("/pronunciation", response_model=PronunciationFeedback)
+async def get_pronunciation_feedback(
+    audio_file: UploadFile = File(...),
+    text: str = None,
+    language: str = "en-US",
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Get detailed pronunciation feedback with phoneme-level analysis
+    """
+    speech_service = SpeechService(db)
+    
+    audio_data = await audio_file.read()
+    
+    feedback = await speech_service.get_pronunciation_feedback(
+        audio_data=audio_data,
+        user_id=current_user.id,
+        text=text,
+        language=language
+    )
+    
+    return feedback
+
+
+@router.post("/calibrate")
+async def calibrate_voice(
+    audio_samples: list[UploadFile] = File(...),
+    language: str = "en-US",
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Calibrate voice profile for improved accuracy
+    Requires 3-5 audio samples of the user speaking
+    """
+    speech_service = SpeechService(db)
+    
+    if len(audio_samples) < 3:
+        raise HTTPException(
+            status_code=400,
+            detail="At least 3 audio samples are required for calibration"
+        )
+    
+    # Process audio samples
+    samples_data = []
+    for sample in audio_samples:
+        data = await sample.read()
+        samples_data.append(data)
+    
+    calibration_result = await speech_service.calibrate_voice(
+        user_id=current_user.id,
+        audio_samples=samples_data,
+        language=language
+    )
+    
+    return calibration_result
