@@ -2,6 +2,17 @@
 
 An AI-powered multi-language learning application with advanced speech recognition, tone detection, and gamification features. Built for iOS and Android using Flutter with a Python FastAPI backend.
 
+## 📊 Project Status
+
+Status: Active development
+
+- Backend API foundation is in place with FastAPI and core services
+- Mobile app shell and project scaffolding are established
+- AI, speech, and tone-detection features are under active implementation
+- Documentation and environment setup workflows are being maintained alongside feature work
+
+For the repository workflow and branch rules, see [docs/BRANCH_WORKFLOW.md](docs/BRANCH_WORKFLOW.md).
+
 ## 🌟 Features
 
 ### Core Functionality

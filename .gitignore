@@ -6,6 +6,7 @@ __pycache__/
 .Python
 env/
 venv/
+.venv/
 ENV/
 build/
 develop-eggs/
@@ -22,6 +23,12 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+
+# Project-specific local tooling
+.mobile-setup/
+.fvm/
+mobile/.fvm/
+*.orig
 
 # FastAPI & Environment
 .env
