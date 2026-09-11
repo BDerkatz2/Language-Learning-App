@@ -9,8 +9,13 @@ from app.core.config import settings
 # PostgreSQL
 engine = create_async_engine(
     settings.DATABASE_URL,
-    echo=True,
-    future=True
+    echo=settings.DEBUG,
+    future=True,
+    pool_size=20,              # Number of connections to maintain
+    max_overflow=10,           # Additional connections beyond pool_size
+    pool_timeout=30,           # Seconds to wait for connection
+    pool_recycle=3600,         # Recycle connections after 1 hour
+    pool_pre_ping=True,        # Verify connections before using
 )
 
 async_session_maker = sessionmaker(
@@ -48,22 +53,22 @@ def get_redis() -> aioredis.Redis:
 async def init_databases():
     """Initialize all database connections"""
     global mongo_client, mongo_db, redis_client
-    
+
     # Create PostgreSQL tables
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    
+
     # MongoDB
     mongo_client = AsyncIOMotorClient(settings.MONGODB_URL)
     mongo_db = mongo_client[settings.MONGODB_DB]
-    
+
     # Redis
     redis_client = await aioredis.from_url(
         f"redis://{settings.REDIS_HOST}:{settings.REDIS_PORT}/{settings.REDIS_DB}",
         encoding="utf-8",
         decode_responses=True
     )
-    
+
     print("✓ Database connections initialized")
     print("✓ PostgreSQL tables created")
 
@@ -71,11 +76,11 @@ async def init_databases():
 async def close_databases():
     """Close all database connections"""
     global mongo_client, redis_client
-    
+
     if mongo_client:
         mongo_client.close()
-    
+
     if redis_client:
         await redis_client.close()
-    
+
     print("✓ Database connections closed")

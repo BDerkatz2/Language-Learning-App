@@ -63,6 +63,7 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
+      - audio_storage:/app/storage/audio
     depends_on:
       postgres:
         condition: service_healthy
@@ -76,3 +77,4 @@ volumes:
   postgres_data:
   mongodb_data:
   redis_data:
+  audio_storage:

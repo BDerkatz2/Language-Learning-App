@@ -11,7 +11,7 @@ from starlette.responses import Response
 import asyncio
 
 from app.core.config import settings
-from app.core.database import async_session, engine
+from app.core.database import async_session_maker, engine
 from app.core.monitoring import get_system_metrics
 from sqlalchemy import text
 
@@ -43,10 +43,10 @@ async def readiness_check() -> Dict[str, Any]:
     """
     checks = {}
     all_healthy = True
-    
+
     # Check PostgreSQL database
     try:
-        async with async_session() as session:
+        async with async_session_maker() as session:
             result = await session.execute(text("SELECT 1"))
             checks["postgresql"] = {
                 "status": "healthy",
@@ -59,13 +59,13 @@ async def readiness_check() -> Dict[str, Any]:
             "message": f"Database connection failed: {str(e)}"
         }
         logger.error("PostgreSQL health check failed", exc_info=True)
-    
+
     # Check Redis (if configured)
     # Add Redis health check here when implemented
-    
+
     # Check MongoDB (if configured)
     # Add MongoDB health check here when implemented
-    
+
     # Return appropriate status code
     if not all_healthy:
         raise HTTPException(
@@ -76,7 +76,7 @@ async def readiness_check() -> Dict[str, Any]:
                 "checks": checks
             }
         )
-    
+
     return {
         "status": "ready",
         "timestamp": datetime.utcnow().isoformat() + "Z",
@@ -115,14 +115,14 @@ async def detailed_health_check() -> Dict[str, Any]:
     Includes database status, system resources, and service info
     """
     checks = {}
-    
+
     # Database check with connection pool info
     try:
         async with async_session() as session:
             # Check PostgreSQL
             result = await session.execute(text("SELECT version()"))
             pg_version = result.scalar()
-            
+
             # Get connection pool stats
             pool = engine.pool
             checks["postgresql"] = {
@@ -141,7 +141,7 @@ async def detailed_health_check() -> Dict[str, Any]:
             "error": str(e)
         }
         logger.error("PostgreSQL detailed check failed", exc_info=True)
-    
+
     # System metrics
     try:
         system_metrics = get_system_metrics()
@@ -154,7 +154,7 @@ async def detailed_health_check() -> Dict[str, Any]:
             "status": "error",
             "error": str(e)
         }
-    
+
     # Service information
     service_info = {
         "name": settings.PROJECT_NAME,
@@ -162,7 +162,7 @@ async def detailed_health_check() -> Dict[str, Any]:
         "environment": settings.ENVIRONMENT,
         "debug_mode": settings.DEBUG
     }
-    
+
     return {
         "status": "healthy" if all(
             c.get("status") == "healthy" for c in checks.values()
@@ -183,7 +183,7 @@ async def startup_check() -> Dict[str, Any]:
         # Test critical dependencies
         async with async_session() as session:
             await session.execute(text("SELECT 1"))
-        
+
         return {
             "status": "started",
             "timestamp": datetime.utcnow().isoformat() + "Z",
