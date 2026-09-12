@@ -1,0 +1,480 @@
+{
+  "version": "1.0.0",
+  "generated_date": "2026-01-18",
+  "generator": "generate_test_audio.py",
+  "description": "Manifest of test audio fixtures with expected results",
+  "samples": {
+    "mandarin": [
+      {
+        "filename": "ma1_high_level.wav",
+        "language": "zh-CN",
+        "word": "mā",
+        "meaning": "mother",
+        "tone": 1,
+        "tone_name": "high_level",
+        "pitch_contour": "55",
+        "base_frequency": 260,
+        "duration_ms": 500,
+        "expected_results": {
+          "detected_tone": 1,
+          "min_accuracy": 0.90,
+          "min_confidence": 0.85,
+          "pitch_range": [250, 270]
+        }
+      },
+      {
+        "filename": "ma2_rising.wav",
+        "language": "zh-CN",
+        "word": "má",
+        "meaning": "hemp",
+        "tone": 2,
+        "tone_name": "rising",
+        "pitch_contour": "35",
+        "base_frequency": 180,
+        "duration_ms": 500,
+        "expected_results": {
+          "detected_tone": 2,
+          "min_accuracy": 0.90,
+          "min_confidence": 0.85,
+          "pitch_range": [180, 260]
+        }
+      },
+      {
+        "filename": "ma3_falling_rising.wav",
+        "language": "zh-CN",
+        "word": "mǎ",
+        "meaning": "horse",
+        "tone": 3,
+        "tone_name": "falling_rising",
+        "pitch_contour": "214",
+        "base_frequency": 200,
+        "duration_ms": 600,
+        "expected_results": {
+          "detected_tone": 3,
+          "min_accuracy": 0.85,
+          "min_confidence": 0.80,
+          "pitch_range": [130, 200]
+        }
+      },
+      {
+        "filename": "ma4_falling.wav",
+        "language": "zh-CN",
+        "word": "mà",
+        "meaning": "scold",
+        "tone": 4,
+        "tone_name": "falling",
+        "pitch_contour": "51",
+        "base_frequency": 260,
+        "duration_ms": 400,
+        "expected_results": {
+          "detected_tone": 4,
+          "min_accuracy": 0.90,
+          "min_confidence": 0.85,
+          "pitch_range": [120, 260]
+        }
+      },
+      {
+        "filename": "ma0_neutral.wav",
+        "language": "zh-CN",
+        "word": "ma",
+        "meaning": "question particle",
+        "tone": 0,
+        "tone_name": "neutral",
+        "pitch_contour": "light",
+        "base_frequency": 180,
+        "duration_ms": 300,
+        "expected_results": {
+          "detected_tone": 0,
+          "min_accuracy": 0.80,
+          "min_confidence": 0.75,
+          "pitch_range": [170, 190]
+        }
+      }
+    ],
+    "vietnamese": [
+      {
+        "filename": "ma_ngang_level.wav",
+        "language": "vi-VN",
+        "word": "ma",
+        "meaning": "ghost",
+        "tone": "ngang",
+        "tone_number": 1,
+        "pitch_contour": "level",
+        "expected_results": {
+          "detected_tone": "ngang",
+          "min_accuracy": 0.90
+        }
+      },
+      {
+        "filename": "ma_huyen_falling.wav",
+        "language": "vi-VN",
+        "word": "mà",
+        "meaning": "but",
+        "tone": "huyen",
+        "tone_number": 2,
+        "pitch_contour": "falling",
+        "expected_results": {
+          "detected_tone": "huyen",
+          "min_accuracy": 0.85
+        }
+      },
+      {
+        "filename": "ma_sac_rising.wav",
+        "language": "vi-VN",
+        "word": "má",
+        "meaning": "mother",
+        "tone": "sac",
+        "tone_number": 3,
+        "pitch_contour": "rising",
+        "expected_results": {
+          "detected_tone": "sac",
+          "min_accuracy": 0.85
+        }
+      },
+      {
+        "filename": "ma_hoi_dipping.wav",
+        "language": "vi-VN",
+        "word": "mả",
+        "meaning": "tomb",
+        "tone": "hoi",
+        "tone_number": 4,
+        "pitch_contour": "dipping",
+        "expected_results": {
+          "detected_tone": "hoi",
+          "min_accuracy": 0.80
+        }
+      },
+      {
+        "filename": "ma_nga_rising_glottalized.wav",
+        "language": "vi-VN",
+        "word": "mã",
+        "meaning": "horse",
+        "tone": "nga",
+        "tone_number": 5,
+        "pitch_contour": "rising_glottalized",
+        "expected_results": {
+          "detected_tone": "nga",
+          "min_accuracy": 0.75
+        }
+      },
+      {
+        "filename": "ma_nang_falling_glottalized.wav",
+        "language": "vi-VN",
+        "word": "mạ",
+        "meaning": "rice seedling",
+        "tone": "nang",
+        "tone_number": 6,
+        "pitch_contour": "falling_glottalized",
+        "expected_results": {
+          "detected_tone": "nang",
+          "min_accuracy": 0.75
+        }
+      }
+    ],
+    "thai": [
+      {
+        "filename": "maa_mid.wav",
+        "language": "th-TH",
+        "word": "มา",
+        "meaning": "come",
+        "tone": "mid",
+        "tone_number": 0,
+        "expected_results": {
+          "detected_tone": "mid",
+          "min_accuracy": 0.90
+        }
+      },
+      {
+        "filename": "maa_low.wav",
+        "language": "th-TH",
+        "word": "หมา",
+        "meaning": "dog",
+        "tone": "low",
+        "tone_number": 1,
+        "expected_results": {
+          "detected_tone": "low",
+          "min_accuracy": 0.90
+        }
+      },
+      {
+        "filename": "maa_falling.wav",
+        "language": "th-TH",
+        "word": "ม้า",
+        "meaning": "horse",
+        "tone": "falling",
+        "tone_number": 2,
+        "expected_results": {
+          "detected_tone": "falling",
+          "min_accuracy": 0.85
+        }
+      },
+      {
+        "filename": "maa_high.wav",
+        "language": "th-TH",
+        "word": "หม้า",
+        "meaning": "pot",
+        "tone": "high",
+        "tone_number": 3,
+        "expected_results": {
+          "detected_tone": "high",
+          "min_accuracy": 0.90
+        }
+      },
+      {
+        "filename": "maa_rising.wav",
+        "language": "th-TH",
+        "word": "หมา́",
+        "meaning": "(rising tone example)",
+        "tone": "rising",
+        "tone_number": 4,
+        "expected_results": {
+          "detected_tone": "rising",
+          "min_accuracy": 0.85
+        }
+      }
+    ],
+    "english": [
+      {
+        "filename": "ee_vowel.wav",
+        "language": "en-US",
+        "phoneme": "IY",
+        "ipa": "iː",
+        "example_word": "beat",
+        "formants": [270, 2290],
+        "expected_results": {
+          "detected_phoneme": "IY",
+          "min_confidence": 0.85
+        }
+      },
+      {
+        "filename": "ih_vowel.wav",
+        "language": "en-US",
+        "phoneme": "IH",
+        "ipa": "ɪ",
+        "example_word": "bit",
+        "formants": [390, 1990],
+        "expected_results": {
+          "detected_phoneme": "IH",
+          "min_confidence": 0.80
+        }
+      },
+      {
+        "filename": "eh_vowel.wav",
+        "language": "en-US",
+        "phoneme": "EH",
+        "ipa": "ɛ",
+        "example_word": "bet",
+        "formants": [530, 1840],
+        "expected_results": {
+          "detected_phoneme": "EH",
+          "min_confidence": 0.80
+        }
+      },
+      {
+        "filename": "ae_vowel.wav",
+        "language": "en-US",
+        "phoneme": "AE",
+        "ipa": "æ",
+        "example_word": "bat",
+        "formants": [660, 1720],
+        "expected_results": {
+          "detected_phoneme": "AE",
+          "min_confidence": 0.80
+        }
+      },
+      {
+        "filename": "ah_vowel.wav",
+        "language": "en-US",
+        "phoneme": "AA",
+        "ipa": "ɑː",
+        "example_word": "bot",
+        "formants": [730, 1090],
+        "expected_results": {
+          "detected_phoneme": "AA",
+          "min_confidence": 0.80
+        }
+      },
+      {
+        "filename": "aw_vowel.wav",
+        "language": "en-US",
+        "phoneme": "AO",
+        "ipa": "ɔː",
+        "example_word": "bought",
+        "formants": [570, 840],
+        "expected_results": {
+          "detected_phoneme": "AO",
+          "min_confidence": 0.80
+        }
+      },
+      {
+        "filename": "uh_vowel.wav",
+        "language": "en-US",
+        "phoneme": "AH",
+        "ipa": "ʌ",
+        "example_word": "but",
+        "formants": [440, 1020],
+        "expected_results": {
+          "detected_phoneme": "AH",
+          "min_confidence": 0.80
+        }
+      },
+      {
+        "filename": "oo_vowel.wav",
+        "language": "en-US",
+        "phoneme": "UW",
+        "ipa": "uː",
+        "example_word": "boot",
+        "formants": [300, 870],
+        "expected_results": {
+          "detected_phoneme": "UW",
+          "min_confidence": 0.80
+        }
+      }
+    ],
+    "quality_tests": [
+      {
+        "filename": "clean_signal.wav",
+        "description": "Clean audio with no noise",
+        "test_category": "quality",
+        "expected_results": {
+          "overall_quality": ">90",
+          "quality_level": "Excellent",
+          "snr_db": ">40",
+          "clipping_ratio": "<0.001",
+          "volume_db": "-20 to -10",
+          "issues": [],
+          "warnings": []
+        }
+      },
+      {
+        "filename": "noisy_snr30db.wav",
+        "description": "Light background noise",
+        "test_category": "quality",
+        "snr_db": 30,
+        "expected_results": {
+          "overall_quality": "75-90",
+          "quality_level": "Good",
+          "snr_db": "28-32",
+          "issues": [],
+          "warnings": []
+        }
+      },
+      {
+        "filename": "noisy_snr20db.wav",
+        "description": "Moderate background noise",
+        "test_category": "quality",
+        "snr_db": 20,
+        "expected_results": {
+          "overall_quality": "60-75",
+          "quality_level": "Fair",
+          "snr_db": "18-22",
+          "warnings": ["Background noise detected"]
+        }
+      },
+      {
+        "filename": "noisy_snr10db.wav",
+        "description": "Heavy background noise",
+        "test_category": "quality",
+        "snr_db": 10,
+        "expected_results": {
+          "overall_quality": "40-60",
+          "quality_level": "Poor",
+          "snr_db": "8-12",
+          "issues": ["High background noise - find a quieter location"]
+        }
+      },
+      {
+        "filename": "clipped_audio.wav",
+        "description": "Audio with clipping distortion",
+        "test_category": "quality",
+        "expected_results": {
+          "clipping_ratio": ">0.01",
+          "issues": ["Audio clipping detected - reduce input gain"]
+        }
+      },
+      {
+        "filename": "low_volume.wav",
+        "description": "Very quiet audio",
+        "test_category": "quality",
+        "expected_results": {
+          "volume_db": "<-40",
+          "warnings": ["Volume is low - consider speaking louder"]
+        }
+      },
+      {
+        "filename": "silence.wav",
+        "description": "Complete silence",
+        "test_category": "quality",
+        "expected_results": {
+          "volume_db": "-120",
+          "silence_ratio": "1.0",
+          "issues": ["Volume too low - please speak louder"]
+        }
+      }
+    ],
+    "duration_tests": [
+      {
+        "filename": "very_short_100ms.wav",
+        "duration_ms": 100,
+        "expected_results": {
+          "may_reject": true,
+          "reason": "Below minimum duration threshold"
+        }
+      },
+      {
+        "filename": "short_500ms.wav",
+        "duration_ms": 500,
+        "expected_results": {
+          "accepted": true,
+          "note": "Minimum acceptable duration"
+        }
+      },
+      {
+        "filename": "normal_1s.wav",
+        "duration_ms": 1000,
+        "expected_results": {
+          "accepted": true,
+          "note": "Optimal duration"
+        }
+      },
+      {
+        "filename": "long_3s.wav",
+        "duration_ms": 3000,
+        "expected_results": {
+          "accepted": true,
+          "note": "May be truncated in some contexts"
+        }
+      },
+      {
+        "filename": "with_silence_padding.wav",
+        "duration_ms": 2000,
+        "speech_duration_ms": 1000,
+        "silence_ms": 1000,
+        "expected_results": {
+          "should_trim_silence": true,
+          "final_duration_ms": "~1000"
+        }
+      }
+    ]
+  },
+  "test_configurations": {
+    "tone_detection": {
+      "sample_rate": 16000,
+      "window_size_ms": 50,
+      "hop_length_ms": 10,
+      "min_frequency": 75,
+      "max_frequency": 500
+    },
+    "quality_analysis": {
+      "min_acceptable_snr": 20,
+      "max_clipping_ratio": 0.01,
+      "min_volume_db": -60,
+      "max_volume_db": -3
+    }
+  },
+  "usage": {
+    "python": "pytest backend/tests/test_speech_analysis.py -v",
+    "flutter": "flutter test test/features/speech/",
+    "generate": "python backend/tests/generate_test_audio.py"
+  }
+}

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Learning App - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.positive {
+            color: #10b981;
+        }
+
+        .stat-change.negative {
+            color: #ef4444;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.2s;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.75rem;
+            background: #f9fafb;
+            border-bottom: 2px solid #e5e7eb;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.5rem 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .chart-placeholder {
+            height: 200px;
+            background: #f9fafb;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 0.875rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎓 Language Learning Admin Panel</h1>
+    </div>
+
+    <div class="container">
+        <!-- Dashboard Stats -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value" id="totalUsers">-</div>
+                <div class="stat-change positive">+12% from last month</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Active Today</div>
+                <div class="stat-value" id="activeToday">-</div>
+                <div class="stat-change positive">+5% from yesterday</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Total Sessions</div>
+                <div class="stat-value" id="totalSessions">-</div>
+                <div class="stat-change positive">+18% from last week</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Avg. Tone Accuracy</div>
+                <div class="stat-value" id="toneAccuracy">-</div>
+                <div class="stat-change negative">-2% from last month</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="tab" onclick="switchTab('users')">Users</button>
+            <button class="tab" onclick="switchTab('analytics')">Analytics</button>
+            <button class="tab" onclick="switchTab('content')">Content</button>
+            <button class="tab" onclick="switchTab('flags')">Feature Flags</button>
+            <button class="tab" onclick="switchTab('system')">System Health</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Tone Detection Accuracy Trends</h3>
+                </div>
+                <div class="chart-placeholder">Chart: Accuracy over time by language</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Activity</h3>
+                </div>
+                <div id="recentActivity" class="loading">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="users-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">User Management</h3>
+                    <button class="btn btn-primary">Export Users</button>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search users..." id="userSearch">
+                    <button class="btn btn-secondary" onclick="searchUsers()">Search</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                                <th>Sessions</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr>
+                                <td colspan="6" class="loading">Loading users...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Tone Detection Analytics</h3>
+                </div>
+                <div id="toneAnalytics" class="loading">Loading...</div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Speech Analysis Metrics</h3>
+                </div>
+                <div id="speechMetrics" class="loading">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Content Tab -->
+        <div id="content-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Content Management</h3>
+                    <button class="btn btn-primary">Create New</button>
+                </div>
+                <div id="contentList" class="loading">Loading content...</div>
+            </div>
+        </div>
+
+        <!-- Feature Flags Tab -->
+        <div id="flags-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Feature Flags</h3>
+                    <button class="btn btn-primary" onclick="createFeatureFlag()">New Flag</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Key</th>
+                                <th>Status</th>
+                                <th>Rollout %</th>
+                                <th>Updated</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="flagsTable">
+                            <tr>
+                                <td colspan="6" class="loading">Loading feature flags...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Health Tab -->
+        <div id="system-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">System Health</h3>
+                    <button class="btn btn-secondary" onclick="refreshHealth()">Refresh</button>
+                </div>
+                <div id="systemHealth" class="loading">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = '/api/v1';
+        let authToken = localStorage.getItem('admin_token');
+
+        // Switch tabs
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+
+            // Load tab data
+            loadTabData(tabName);
+        }
+
+        // Load tab-specific data
+        function loadTabData(tabName) {
+            switch(tabName) {
+                case 'users':
+                    loadUsers();
+                    break;
+                case 'analytics':
+                    loadAnalytics();
+                    break;
+                case 'content':
+                    loadContent();
+                    break;
+                case 'flags':
+                    loadFeatureFlags();
+                    break;
+                case 'system':
+                    loadSystemHealth();
+                    break;
+            }
+        }
+
+        // API request helper
+        async function apiRequest(endpoint, options = {}) {
+            const headers = {
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+
+            if (authToken) {
+                headers['Authorization'] = `Bearer ${authToken}`;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    ...options,
+                    headers
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                alert(`Error: ${error.message}`);
+                return null;
+            }
+        }
+
+        // Load dashboard stats
+        async function loadDashboard() {
+            const stats = await apiRequest('/admin/statistics/platform');
+            if (stats) {
+                document.getElementById('totalUsers').textContent = stats.total_users.toLocaleString();
+                document.getElementById('activeToday').textContent = stats.active_users_today.toLocaleString();
+                document.getElementById('totalSessions').textContent = stats.total_sessions.toLocaleString();
+            }
+
+            const toneMetrics = await apiRequest('/admin/analytics/tone-detection');
+            if (toneMetrics) {
+                document.getElementById('toneAccuracy').textContent =
+                    (toneMetrics.avg_accuracy_overall * 100).toFixed(1) + '%';
+            }
+        }
+
+        // Load users
+        async function loadUsers() {
+            const users = await apiRequest('/admin/users?limit=50');
+            const tbody = document.getElementById('usersTable');
+
+            if (users && users.length > 0) {
+                tbody.innerHTML = users.map(user => `
+                    <tr>
+                        <td>${user.email}</td>
+                        <td><span class="badge badge-info">${user.role}</span></td>
+                        <td><span class="badge ${user.is_active ? 'badge-success' : 'badge-error'}">
+                            ${user.is_active ? 'Active' : 'Inactive'}
+                        </span></td>
+                        <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                        <td>${user.total_sessions}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="viewUser('${user.id}')">View</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6">No users found</td></tr>';
+            }
+        }
+
+        // Load feature flags
+        async function loadFeatureFlags() {
+            const flags = await apiRequest('/admin/feature-flags');
+            const tbody = document.getElementById('flagsTable');
+
+            if (flags && flags.length > 0) {
+                tbody.innerHTML = flags.map(flag => `
+                    <tr>
+                        <td>${flag.name}</td>
+                        <td><code>${flag.key}</code></td>
+                        <td><span class="badge ${flag.enabled ? 'badge-success' : 'badge-error'}">
+                            ${flag.enabled ? 'Enabled' : 'Disabled'}
+                        </span></td>
+                        <td>${flag.rollout_percentage}%</td>
+                        <td>${new Date(flag.updated_at).toLocaleDateString()}</td>
+                        <td>
+                            <button class="btn btn-secondary" onclick="toggleFlag('${flag.id}')">Toggle</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                tbody.innerHTML = '<tr><td colspan="6">No feature flags found</td></tr>';
+            }
+        }
+
+        // Search users
+        function searchUsers() {
+            const query = document.getElementById('userSearch').value;
+            loadUsers(); // In real implementation, pass query parameter
+        }
+
+        // View user details
+        function viewUser(userId) {
+            alert(`View user: ${userId}\n(Implement detailed user view)`);
+        }
+
+        // Toggle feature flag
+        async function toggleFlag(flagId) {
+            alert(`Toggle flag: ${flagId}\n(Implement flag toggle)`);
+        }
+
+        // Create feature flag
+        function createFeatureFlag() {
+            alert('Create new feature flag\n(Implement flag creation form)');
+        }
+
+        // Refresh system health
+        async function refreshHealth() {
+            const health = await apiRequest('/admin/system/health');
+            const container = document.getElementById('systemHealth');
+
+            if (health) {
+                container.innerHTML = `
+                    <div style="display: grid; gap: 1rem;">
+                        <div><strong>Status:</strong> ${health.status}</div>
+                        <div><strong>CPU Usage:</strong> ${health.cpu_usage_percent.toFixed(1)}%</div>
+                        <div><strong>Memory Usage:</strong> ${health.memory_usage_percent.toFixed(1)}%</div>
+                        <div><strong>API Response Time:</strong> ${health.api_response_time_ms.toFixed(0)}ms</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Stub functions for other tabs
+        function loadAnalytics() {
+            document.getElementById('toneAnalytics').innerHTML = 'Analytics data will be displayed here';
+            document.getElementById('speechMetrics').innerHTML = 'Speech metrics will be displayed here';
+        }
+
+        function loadContent() {
+            document.getElementById('contentList').innerHTML = 'Content list will be displayed here';
+        }
+
+        function loadSystemHealth() {
+            refreshHealth();
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check authentication
+            if (!authToken) {
+                alert('Please log in with admin credentials');
+                // Redirect to login or show login form
+            }
+
+            // Load initial dashboard
+            loadDashboard();
+        });
+    </script>
+</body>
+</html>

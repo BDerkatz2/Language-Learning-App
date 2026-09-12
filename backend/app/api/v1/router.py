@@ -12,11 +12,18 @@ from app.api.v1.endpoints import (
     challenges,
     social,
     content,
+    audio_library,
+    analytics,
+    onboarding,
+    content_generation,
+    admin,
+    password_reset
 )
 
 api_router = APIRouter()
 
 api_router.include_router(auth.router, prefix="/auth", tags=["Authentication"])
+api_router.include_router(password_reset.router, prefix="/auth", tags=["Authentication"])
 api_router.include_router(users.router, prefix="/users", tags=["Users"])
 api_router.include_router(learning_plans.router, prefix="/learning-plans", tags=["Learning Plans"])
 api_router.include_router(lessons.router, prefix="/lessons", tags=["Lessons"])
@@ -28,3 +35,8 @@ api_router.include_router(gamification.router, prefix="/gamification", tags=["Ga
 api_router.include_router(challenges.router, prefix="/challenges", tags=["Challenges"])
 api_router.include_router(social.router, prefix="/social", tags=["Social"])
 api_router.include_router(content.router, prefix="/content", tags=["Content"])
+api_router.include_router(audio_library.router, prefix="/audio", tags=["Audio Library"])
+api_router.include_router(analytics.router, prefix="/analytics", tags=["Analytics"])
+api_router.include_router(onboarding.router, prefix="/onboarding", tags=["Onboarding"])
+api_router.include_router(content_generation.router, prefix="/content-gen", tags=["Content Generation"])
+api_router.include_router(admin.router, tags=["Admin"])

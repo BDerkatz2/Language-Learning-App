@@ -1,0 +1,5 @@
+00:00 +0: loading C:/Users/braed/OneDrive/Documents/Projects/Language Learning App/mobile/test/auth_provider_test.dart
+00:00 +0: restores the learner from an existing service session
+00:00 +1: invalid credentials leave a signed-out learner with an error
+00:00 +2: logout clears the authenticated learner and calls the service
+00:00 +3: All tests passed!
