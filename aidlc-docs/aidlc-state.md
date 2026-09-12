@@ -1,8 +1,8 @@
 # AIDLC state
 
-Updated: September 11, 2026.
+Updated: September 12, 2026.
 
-User approved the roadmap and repository reconciliation. Active branch: `aidlc/baseline`, based on `ea95bed`. Current unit: reproducible baseline. Backend checks pass; APK verification and remote publication remain blocked.
+User approved the roadmap and repository reconciliation. Active branch: `feature/aidlc-baseline`, based on `origin/develop` at `22dda25`. The baseline commit was carried forward from the unpublished `aidlc/baseline` branch without changing application code. The draft PR should target `develop`, following docs/BRANCH_WORKFLOW.md. Current unit: reproducible baseline. Backend checks pass; APK verification and remote publication remain blocked.
 
 Completed:
 
@@ -16,7 +16,7 @@ Completed:
 Remaining:
 
 1. Android debug build reaches compilation but fails with AccessDeniedException on a JAR in the workspace Gradle cache. Serial/in-process compilation did not resolve it. No APK was produced.
-2. GitHub credentials are unavailable to this session; branch push and PR creation are not complete.
+2. This session cannot use the Windows Credential Manager store, even if the user has authenticated in their own Windows session. Branch push and PR creation are not complete. Run `git push -u origin feature/aidlc-baseline` from this checkout in the user's own PowerShell window, then verify remote CI and open a draft PR targeting `develop`.
 3. Analyzer inventory: 8 warnings and 47 informational notices, no analyzer errors. CI currently reports these nonfatally while rejecting errors.
 
 Next: publish the review branch after GitHub authentication and obtain an Android build result in CI or an unrestricted developer shell. Then start the identity unit: connect the active router to the service-backed provider and verify real login/session restoration/logout. The active UI still simulates login; passing provider tests do not mean end-to-end authentication is implemented.

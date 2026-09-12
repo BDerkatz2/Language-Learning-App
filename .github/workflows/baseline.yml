@@ -3,7 +3,7 @@ name: AIDLC baseline
 on:
   pull_request:
   push:
-    branches: [main, aidlc/baseline]
+    branches: [main, develop, feature/aidlc-baseline]
   workflow_dispatch:
 
 permissions:
