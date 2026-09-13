@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:language_learning_app/core/models/user_model.dart';
@@ -10,6 +11,7 @@ class FakeAuthService extends AuthService {
   bool hasSession;
   bool rejectLogin = false;
   bool loggedOut = false;
+  Completer<UserModel>? pendingUser;
 
   final user = UserModel(
     id: 'learner-1',
@@ -25,7 +27,8 @@ class FakeAuthService extends AuthService {
   bool isLoggedIn() => hasSession;
 
   @override
-  Future<UserModel> getCurrentUser() async => user;
+  Future<UserModel> getCurrentUser() async =>
+      pendingUser == null ? user : await pendingUser!.future;
 
   @override
   Future<AuthTokens> login({
@@ -48,6 +51,18 @@ class FakeAuthService extends AuthService {
 }
 
 void main() {
+  test('late restoration cannot undo logout', () async {
+    final service = FakeAuthService(hasSession: true)
+      ..pendingUser = Completer<UserModel>();
+    final notifier = AuthStateNotifier(service);
+    addTearDown(notifier.dispose);
+    expect(notifier.state.isInitializing, isTrue);
+    await notifier.logout();
+    service.pendingUser!.complete(service.user);
+    await Future<void>.delayed(Duration.zero);
+    expect(notifier.state.isAuthenticated, isFalse);
+    expect(notifier.state.user, isNull);
+  });
   test('restores the learner from an existing service session', () async {
     final service = FakeAuthService(hasSession: true);
     final notifier = AuthStateNotifier(service);
@@ -57,7 +72,8 @@ void main() {
     expect(notifier.state.user?.id, service.user.id);
   });
 
-  test('invalid credentials leave a signed-out learner with an error', () async {
+  test('invalid credentials leave a signed-out learner with an error',
+      () async {
     final service = FakeAuthService()..rejectLogin = true;
     final notifier = AuthStateNotifier(service);
     addTearDown(notifier.dispose);
@@ -68,7 +84,8 @@ void main() {
     expect(notifier.state.error, contains('Invalid credentials'));
   });
 
-  test('logout clears the authenticated learner and calls the service', () async {
+  test('logout clears the authenticated learner and calls the service',
+      () async {
     final service = FakeAuthService();
     final notifier = AuthStateNotifier(service);
     addTearDown(notifier.dispose);

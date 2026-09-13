@@ -7,8 +7,8 @@ import '../../features/games/games_and_challenges_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/onboarding/screens/onboarding_flow.dart';
 
-// Auth state provider
-final authStateProvider = StateProvider<bool>((ref) => false);
+import '../providers/auth_provider.dart';
+export '../providers/auth_provider.dart' show authStateProvider;
 
 // Simple router provider
 final currentRouteProvider = StateProvider<String>((ref) => '/splash');
@@ -18,20 +18,14 @@ class AppRouter extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentRoute = ref.watch(currentRouteProvider);
-
-    switch (currentRoute) {
-      case '/splash':
-        return const SplashScreen();
-      case '/onboarding':
-        return const OnboardingScreen();
-      case '/login':
-        return const LoginScreen();
-      case '/home':
-        return const HomeScreen();
-      default:
-        return const SplashScreen();
-    }
+    final auth = ref.watch(authStateProvider);
+    if (auth.isInitializing) return const SplashScreen();
+    if (!auth.isAuthenticated) return const LoginScreen();
+    return Navigator(
+      key: ValueKey(auth.user!.id),
+      onGenerateRoute: (_) =>
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+    );
   }
 }
 
@@ -44,19 +38,6 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
-  @override
-  void initState() {
-    super.initState();
-    _navigate();
-  }
-
-  Future<void> _navigate() async {
-    await Future.delayed(const Duration(seconds: 2));
-    if (mounted) {
-      ref.read(currentRouteProvider.notifier).state = '/onboarding';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -116,29 +97,35 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _isLoading = false;
+  bool _registering = false;
+  final _languageController = TextEditingController(text: 'en');
 
   @override
   void dispose() {
+    _languageController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   Future<void> _login() async {
-    setState(() => _isLoading = true);
-
-    // Simulate login
-    await Future.delayed(const Duration(seconds: 1));
-
-    if (mounted) {
-      ref.read(authStateProvider.notifier).state = true;
-      ref.read(currentRouteProvider.notifier).state = '/home';
+    final auth = ref.read(authStateProvider.notifier);
+    if (_registering) {
+      await auth.register(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          nativeLanguage: _languageController.text.trim());
+    } else {
+      await auth.login(
+          email: _emailController.text.trim(),
+          password: _passwordController.text);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final auth = ref.watch(authStateProvider);
+    final _isLoading = auth.isLoading;
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -148,7 +135,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             children: [
               const SizedBox(height: 48),
               Text(
-                'Welcome Back!',
+                _registering ? 'Create Account' : 'Welcome Back!',
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
@@ -156,7 +143,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Sign in to continue learning',
+                _registering
+                    ? 'Register to start learning'
+                    : 'Sign in to continue learning',
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.grey[600],
@@ -186,6 +175,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 obscureText: true,
               ),
+              if (_registering)
+                TextField(
+                    controller: _languageController,
+                    decoration: const InputDecoration(
+                        labelText: 'Native language code (e.g. en)')),
+              if (auth.error != null)
+                Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(auth.error!,
+                        style: const TextStyle(color: Colors.red))),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -206,8 +205,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         )
-                      : const Text(
-                          'Sign In',
+                      : Text(
+                          _registering ? 'Create Account' : 'Sign In',
                           style: TextStyle(
                               fontSize: 18, fontWeight: FontWeight.w600),
                         ),
@@ -216,10 +215,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const SizedBox(height: 16),
               Center(
                 child: TextButton(
-                  onPressed: () {
-                    // Navigate to signup
-                  },
-                  child: const Text('Don\'t have an account? Sign Up'),
+                  onPressed: _isLoading
+                      ? null
+                      : () => setState(() => _registering = !_registering),
+                  child: Text(_registering
+                      ? 'Already have an account? Sign In'
+                      : 'Create an account'),
                 ),
               ),
             ],
@@ -244,6 +245,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(title: const Text('Language Learning'), actions: [
+        IconButton(
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout),
+            onPressed: () => ref.read(authStateProvider.notifier).logout()),
+      ]),
       body: IndexedStack(
         index: _selectedIndex,
         children: const [

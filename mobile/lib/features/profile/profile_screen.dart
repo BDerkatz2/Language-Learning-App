@@ -796,7 +796,7 @@ class ProfileScreen extends ConsumerWidget {
           leading: const Icon(Icons.logout, color: Colors.red),
           title: const Text('Sign Out', style: TextStyle(color: Colors.red)),
           onTap: () {
-            ref.read(authStateProvider.notifier).state = false;
+            ref.read(authStateProvider.notifier).logout();
             ref.read(currentRouteProvider.notifier).state = '/login';
           },
         ),

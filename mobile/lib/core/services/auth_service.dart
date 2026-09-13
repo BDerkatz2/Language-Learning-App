@@ -20,8 +20,9 @@ class AuthService {
     required String nativeLanguage,
     List<String>? targetLanguages,
   }) async {
+    final generation = ++sessionGeneration;
     try {
-      final response = await _dio.post(
+      await _dio.post(
         ApiEndpoints.register,
         data: {
           'email': email,
@@ -31,6 +32,7 @@ class AuthService {
         },
       );
 
+      if (generation != sessionGeneration) throw 'Registration cancelled';
       // Registration returns user data, need to login to get tokens
       return await login(email: email, password: password);
     } on DioException catch (e) {
@@ -42,6 +44,7 @@ class AuthService {
     required String email,
     required String password,
   }) async {
+    final generation = ++sessionGeneration;
     try {
       final response = await _dio.post(
         ApiEndpoints.login,
@@ -56,8 +59,10 @@ class AuthService {
 
       final tokens = AuthTokens.fromJson(response.data);
 
+      if (generation != sessionGeneration) throw 'Sign-in cancelled';
       // Save tokens to local storage
       await AppConfig.prefs.setString('auth_token', tokens.accessToken);
+      if (generation != sessionGeneration) throw 'Sign-in cancelled';
       await AppConfig.prefs.setString('refresh_token', tokens.refreshToken);
 
       return tokens;
@@ -76,35 +81,9 @@ class AuthService {
   }
 
   Future<void> logout() async {
-    try {
-      await _dio.post(ApiEndpoints.logout);
-    } catch (e) {
-      // Logout error doesn't matter much
-      print('Logout error: $e');
-    } finally {
-      // Always clear local tokens
-      await AppConfig.prefs.remove('auth_token');
-      await AppConfig.prefs.remove('refresh_token');
-    }
-  }
-
-  Future<AuthTokens> refreshToken(String refreshToken) async {
-    try {
-      final response = await _dio.post(
-        ApiEndpoints.refreshToken,
-        data: {'refresh_token': refreshToken},
-      );
-
-      final tokens = AuthTokens.fromJson(response.data);
-
-      // Save new tokens
-      await AppConfig.prefs.setString('auth_token', tokens.accessToken);
-      await AppConfig.prefs.setString('refresh_token', tokens.refreshToken);
-
-      return tokens;
-    } on DioException catch (e) {
-      throw _handleError(e);
-    }
+    ++sessionGeneration;
+    await AppConfig.prefs.remove('auth_token');
+    await AppConfig.prefs.remove('refresh_token');
   }
 
   bool isLoggedIn() {

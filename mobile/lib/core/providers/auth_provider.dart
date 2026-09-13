@@ -1,129 +1,103 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
+import '../network/dio_client.dart';
 
-// Auth state provider
 final authStateProvider =
     StateNotifierProvider<AuthStateNotifier, AuthState>((ref) {
-  return AuthStateNotifier(ref.read(authServiceProvider));
+  final notifier = AuthStateNotifier(ref.read(authServiceProvider));
+  ref.listen<int>(
+      sessionExpiryProvider, (_, next) => notifier.sessionExpired());
+  return notifier;
 });
 
 class AuthState {
   final bool isAuthenticated;
   final bool isLoading;
+  final bool isInitializing;
   final UserModel? user;
   final String? error;
-
-  AuthState({
-    this.isAuthenticated = false,
-    this.isLoading = false,
-    this.user,
-    this.error,
-  });
-
-  AuthState copyWith({
-    bool? isAuthenticated,
-    bool? isLoading,
-    UserModel? user,
-    String? error,
-  }) {
-    return AuthState(
-      isAuthenticated: isAuthenticated ?? this.isAuthenticated,
-      isLoading: isLoading ?? this.isLoading,
-      user: user ?? this.user,
-      error: error,
-    );
-  }
+  AuthState(
+      {this.isAuthenticated = false,
+      this.isLoading = false,
+      this.isInitializing = false,
+      this.user,
+      this.error});
 }
 
 class AuthStateNotifier extends StateNotifier<AuthState> {
   final AuthService _authService;
-
-  AuthStateNotifier(this._authService) : super(AuthState()) {
+  int _operation = 0;
+  AuthStateNotifier(this._authService)
+      : super(AuthState(isInitializing: true)) {
     checkAuthStatus();
   }
-
   Future<void> checkAuthStatus() async {
-    if (_authService.isLoggedIn()) {
-      try {
-        final user = await _authService.getCurrentUser();
-        state = state.copyWith(
-          isAuthenticated: true,
-          user: user,
-        );
-      } catch (e) {
-        // Token might be invalid
-        state = state.copyWith(isAuthenticated: false);
+    final operation = ++_operation;
+    if (!_authService.isLoggedIn()) {
+      state = AuthState();
+      return;
+    }
+    try {
+      final user = await _authService.getCurrentUser();
+      if (mounted && operation == _operation) {
+        state = AuthState(isAuthenticated: true, user: user);
+      }
+    } catch (_) {
+      if (mounted && operation == _operation) {
+        state = AuthState(
+            error: 'Could not restore your session. Please sign in again.');
       }
     }
   }
 
-  Future<void> register({
-    required String email,
-    required String password,
-    required String nativeLanguage,
-    List<String>? targetLanguages,
-  }) async {
-    state = state.copyWith(isLoading: true, error: null);
-
+  Future<void> _authenticate(Future<void> Function() action) async {
+    if (state.isLoading) return;
+    final operation = ++_operation;
+    state = AuthState(isLoading: true);
     try {
-      await _authService.register(
-        email: email,
-        password: password,
-        nativeLanguage: nativeLanguage,
-        targetLanguages: targetLanguages,
-      );
-
+      await action();
+      if (!mounted || operation != _operation) return;
       final user = await _authService.getCurrentUser();
-
-      state = state.copyWith(
-        isAuthenticated: true,
-        isLoading: false,
-        user: user,
-      );
+      if (mounted && operation == _operation) {
+        state = AuthState(isAuthenticated: true, user: user);
+      }
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      if (mounted && operation == _operation)
+        state = AuthState(error: e.toString());
     }
   }
 
-  Future<void> login({
-    required String email,
-    required String password,
-  }) async {
-    state = state.copyWith(isLoading: true, error: null);
-
-    try {
-      await _authService.login(email: email, password: password);
-      final user = await _authService.getCurrentUser();
-
-      state = state.copyWith(
-        isAuthenticated: true,
-        isLoading: false,
-        user: user,
-      );
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
-    }
+  Future<void> login({required String email, required String password}) =>
+      _authenticate(() async {
+        await _authService.login(email: email, password: password);
+      });
+  Future<void> register(
+          {required String email,
+          required String password,
+          required String nativeLanguage,
+          List<String>? targetLanguages}) =>
+      _authenticate(() async {
+        await _authService.register(
+            email: email,
+            password: password,
+            nativeLanguage: nativeLanguage,
+            targetLanguages: targetLanguages);
+      });
+  void sessionExpired() {
+    ++_operation;
+    state = AuthState(error: 'Your session expired. Please sign in again.');
   }
 
   Future<void> logout() async {
+    ++_operation;
+    state = AuthState(isLoading: true);
     await _authService.logout();
-    state = AuthState();
+    if (mounted) state = AuthState();
   }
 }
 
-// Current user provider
-final currentUserProvider = Provider<UserModel?>((ref) {
-  return ref.watch(authStateProvider).user;
-});
-
-// Is authenticated provider
-final isAuthenticatedProvider = Provider<bool>((ref) {
-  return ref.watch(authStateProvider).isAuthenticated;
-});
+final currentUserProvider =
+    Provider<UserModel?>((ref) => ref.watch(authStateProvider).user);
+final isAuthenticatedProvider =
+    Provider<bool>((ref) => ref.watch(authStateProvider).isAuthenticated);
