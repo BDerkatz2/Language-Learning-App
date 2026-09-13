@@ -30,8 +30,8 @@ async def get_current_user(
         raise credentials_exception
     
     # Get user from database
-    user = await auth_service.get_user_by_email(token_data.email)
-    if user is None:
+    user = await db.get(User, token_data.user_id)
+    if user is None or not user.is_active:
         raise credentials_exception
     
     return user

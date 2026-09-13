@@ -3,7 +3,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.schemas.auth import Token, UserCreate, UserResponse
+from app.schemas.auth import Token, UserCreate, UserResponse, RefreshTokenRequest
 from app.services.auth_service import AuthService
 from app.core.docs import auth_examples, responses_422_validation_error, responses_500_server_error
 from app.core.rate_limit import limiter, RateLimitConfig
@@ -202,16 +202,16 @@ async def login(
 
     **Returns:**
     - New access_token with fresh 30-minute expiration
-    - Same refresh_token (still valid for 7 days)
+    - New refresh_token with a fresh expiry
     """
 )
 async def refresh_token(
-    refresh_token: str,
+    payload: RefreshTokenRequest,
     db: AsyncSession = Depends(get_db)
 ):
     """Generate new access token from refresh token"""
     auth_service = AuthService(db)
-    new_token = await auth_service.refresh_access_token(refresh_token)
+    new_token = await auth_service.refresh_access_token(payload.refresh_token)
     if not new_token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

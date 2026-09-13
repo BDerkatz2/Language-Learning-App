@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List, Optional
 from app.core.database import get_db, get_redis
 from app.core.config import settings
+from app.core.admin_auth import get_current_admin_user
 from app.core.cache import CacheService
 from app.services.audio_library_service import AudioLibraryService
 from app.schemas.audio_library import (
@@ -200,7 +201,8 @@ async def upload_recording(
     return recording
 
 
-@router.patch("/recordings/{recording_id}/approve", response_model=AudioRecordingResponse)
+@router.patch("/recordings/{recording_id}/approve", response_model=AudioRecordingResponse,
+              dependencies=[Depends(get_current_admin_user)])
 async def approve_recording(
     recording_id: str,
     approved: bool,
@@ -208,7 +210,6 @@ async def approve_recording(
     service: AudioLibraryService = Depends(get_audio_service)
 ):
     """Approve or reject a user-uploaded recording (admin only)"""
-    # TODO: Add admin authentication check
     recording = await service.approve_recording(recording_id, approved, notes)
     return recording
 

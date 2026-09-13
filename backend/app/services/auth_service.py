@@ -110,13 +110,17 @@ class AuthService:
             
             if payload.get("type") != "refresh":
                 return None
-            
             user_id: str = payload.get("sub")
             email: str = payload.get("email")
             
-            if user_id is None:
+            if not isinstance(user_id, str) or not user_id:
                 return None
             
+            user = await self.db.get(User, user_id)
+            if user is None or not user.is_active:
+                return None
+            email = user.email
+
             # Create new tokens
             access_token = self.create_access_token(
                 data={"sub": user_id, "email": email}
@@ -141,10 +145,12 @@ class AuthService:
                 settings.SECRET_KEY,
                 algorithms=[settings.ALGORITHM]
             )
+            if payload.get("type") != "access":
+                return None
             user_id: str = payload.get("sub")
             email: str = payload.get("email")
             
-            if user_id is None:
+            if not isinstance(user_id, str) or not user_id:
                 return None
             
             return TokenData(user_id=user_id, email=email)

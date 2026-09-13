@@ -9,6 +9,10 @@ class Token(BaseModel):
     token_type: str = "bearer"
 
 
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str = Field(..., min_length=1)
+
+
 class TokenData(BaseModel):
     user_id: Optional[str] = None
     email: Optional[str] = None
