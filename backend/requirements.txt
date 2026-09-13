@@ -1,41 +1,46 @@
-fastapi==0.109.0
-uvicorn[standard]==0.27.0
-python-dotenv==1.0.0
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+python-dotenv>=1.0.0
 
 # Database
-asyncpg==0.29.0
-psycopg2-binary==2.9.9
-pymongo==4.6.3
-motor==3.3.2
-redis==5.0.1
-sqlalchemy==2.0.25
-alembic==1.13.1
+asyncpg>=0.29.0
+psycopg2-binary>=2.9.9; python_version < '3.13'
+psycopg[binary]>=3.1.0; python_version >= '3.13'
+pymongo>=4.6.3
+motor>=3.3.2
+redis>=5.0.1
+sqlalchemy>=2.0.25
+alembic>=1.13.1
 
 # Authentication
-python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
-bcrypt==4.0.1
-python-multipart==0.0.6
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+bcrypt==4.0.1  # Compatible with passlib 1.7.4's bcrypt backend
+python-multipart>=0.0.6
+
+# Rate Limiting & Security
+slowapi>=0.1.9
+limits>=3.10.0
 
 # AI Services
-anthropic==0.18.0
-openai==1.10.0
+anthropic>=0.18.0
+openai>=1.10.0
 
 # Azure
-azure-cognitiveservices-speech==1.34.1
+azure-cognitiveservices-speech>=1.34.1
 
 # Audio Processing
-pydub==0.25.1
-librosa==0.10.1
-soundfile==0.12.1
-numpy==1.24.3
-scipy==1.11.4
+pydub>=0.25.1
+librosa>=0.10.1
+soundfile>=0.12.1
+numpy>=2.0.0
+scipy>=1.14.0
 
 # Analytics
-amplitude-python==0.13
+amplitude-python>=0.13
 
 # Cloud Storage
-azure-storage-blob==12.19.0
+azure-storage-blob>=12.19.0
 
 # Utilities
 httpx==0.26.0

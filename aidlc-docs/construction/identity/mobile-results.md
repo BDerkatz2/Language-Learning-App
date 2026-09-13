@@ -1,0 +1,11 @@
+# Mobile identity results — September 13, 2026
+
+Active AppRouter now uses the backend service-backed auth provider. Signed-out users see sign-in/registration, session restoration gates authenticated content, and logout removes the account navigator including pushed screens. Registration collects email, password, and native language code. Successful authentication opens home; persisted onboarding routing remains the next unit rather than claiming the existing simulated setup flow saved data.
+
+The HTTP client shares concurrent refresh work, accepts rotated token pairs, excludes authentication endpoints from refresh, retries protected requests at most once, and notifies auth state on terminal session rejection. Session generation and provider operation guards reject late login/restoration/refresh responses after logout. Network/5xx refresh failures retain tokens and propagate errors instead of silently logging out. Logout clears local credentials immediately without waiting for the server's no-op logout endpoint.
+
+Verification: 8 Flutter tests passed (provider restoration/login/logout, late restoration after logout, router invalid-login/sign-in/sign-out, concurrent refresh, bounded repeated 401, and logout during refresh). Targeted analysis reports no errors/warnings and one existing withOpacity deprecation in app_router.dart. Earlier full analysis completed with the existing warning/deprecation inventory reported nonfatally. git diff --check passed.
+
+Limitations: tests use fake auth/HTTP services, not Firebase or a live backend. No device smoke test or APK verification for this identity commit yet. Existing token storage remains SharedPreferences; production secure-storage migration and server refresh revocation are not included. Registration UI is wired but not yet covered by a dedicated widget test. Existing home/profile content still contains placeholders. Firebase build-time configuration and API_BASE_URL must be supplied for device testing (Android emulator usually reaches a host backend through 10.0.2.2).
+
+Branch feature/identity-access depends on baseline 810214c and contains backend commit ebcd1e4. Baseline draft PR #1 remains separate; no merge, deployment, or push performed for identity.
